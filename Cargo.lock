@@ -1298,7 +1298,7 @@ dependencies = [
 [[package]]
 name = "mwa_hyperbeam"
 version = "0.14.0"
-source = "git+https://github.com/AlecThomson/mwa_hyperbeam?branch=ska-port#11368b9cce2b6df92795d5e95695b846492561ff"
+source = "git+https://github.com/AlecThomson/mwa_hyperbeam?branch=ska-port#7b7a6f85d15aadb022f4669e98c78c491e20a75b"
 dependencies = [
  "cbindgen",
  "cc",
