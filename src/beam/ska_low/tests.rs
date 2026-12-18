@@ -11,6 +11,8 @@ use approx::assert_abs_diff_eq;
 use hifitime::{Duration, Epoch};
 use marlu::{c64, precession::precess_time, AzEl, Jones, RADec, XyzGeocentric};
 
+use serial_test::serial;
+
 use super::*;
 
 // EveryBeam's reference responses for the test measurement set. (They
@@ -81,6 +83,7 @@ fn reference_azels() -> (Vec<AzEl>, BeamTime, f64) {
 }
 
 #[test]
+#[serial] // casacore's table cache is not thread-safe
 fn layout_from_mini_ms() {
     let layout = read_layout(Path::new(MS)).unwrap();
     assert_eq!(layout.stations.len(), 8);
@@ -134,6 +137,7 @@ fn row_norms(j: Jones<f64>) -> [f64; 2] {
 /// array factor, element pattern, rotations and flags) is compared with the
 /// row norms, which this rotation doesn't change.
 #[test]
+#[serial] // casacore's table cache is not thread-safe
 fn analytic_matches_everybeam() {
     let beam = get_beam();
     let (azels, time, latitude) = reference_azels();
@@ -180,6 +184,7 @@ fn copy_dir(src: &Path, dst: &Path) {
 /// Some measurement sets store ELEMENT_OFFSET as 3 x N (and ELEMENT_FLAG as
 /// 2 x N) rather than N x 3 (and N x 2); both must give the same stations.
 #[test]
+#[serial] // casacore's table cache is not thread-safe
 fn transposed_phased_array_cells() {
     use ndarray::Array2;
 
@@ -232,6 +237,7 @@ fn transposed_phased_array_cells() {
 /// tile's, so this measures the error at increasing angles from the
 /// pointing centre (zenith), for several knot spacings.
 #[test]
+#[serial] // casacore's table cache is not thread-safe
 fn ska_low_station_knot_spline_error() {
     use mwa_hyperbeam::ska::SkaLowAnalytic;
 

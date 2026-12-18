@@ -13,6 +13,7 @@ use approx::assert_abs_diff_eq;
 use hifitime::Epoch;
 use marlu::{c64, AzEl, Jones, RADec};
 use ndarray::prelude::*;
+use serial_test::serial;
 
 use super::{reference::*, *};
 
@@ -79,6 +80,7 @@ fn check_against_reference(normalisation: &str, reference: &[[[[[f64; 2]; 4]; 3]
 }
 
 #[test]
+#[serial] // casacore's table cache is not thread-safe
 fn test_load_and_station_count() {
     let beam = get_beam("amplitude");
     assert_eq!(beam.get_num_tiles(), 8);
@@ -90,6 +92,7 @@ fn test_load_and_station_count() {
 }
 
 #[test]
+#[serial] // casacore's table cache is not thread-safe
 fn test_station_count_mismatch() {
     let result = EveryBeam::new(Path::new(MS), Some(4), EveryBeamOptions::default());
     assert!(matches!(
@@ -99,6 +102,7 @@ fn test_station_count_mismatch() {
 }
 
 #[test]
+#[serial] // casacore's table cache is not thread-safe
 fn test_bad_ms() {
     let result = EveryBeam::new(
         Path::new("test_files/everybeam/does_not_exist.ms"),
@@ -109,6 +113,7 @@ fn test_bad_ms() {
 }
 
 #[test]
+#[serial] // casacore's table cache is not thread-safe
 fn test_bad_element_model() {
     let result = EveryBeam::new(
         Path::new(MS),
@@ -122,16 +127,19 @@ fn test_bad_element_model() {
 }
 
 #[test]
+#[serial] // casacore's table cache is not thread-safe
 fn test_against_everybeam_python_no_normalisation() {
     check_against_reference("none", &REF_NONE);
 }
 
 #[test]
+#[serial] // casacore's table cache is not thread-safe
 fn test_against_everybeam_python_amplitude_normalisation() {
     check_against_reference("amplitude", &REF_AMPLITUDE);
 }
 
 #[test]
+#[serial] // casacore's table cache is not thread-safe
 fn test_rotated_stations() {
     // At the beam centre (zenith), a station's X dipole responds to the sky's
     // East and North components with cos(rotation) and sin(rotation), because
@@ -166,6 +174,7 @@ fn test_rotated_stations() {
 }
 
 #[test]
+#[serial] // casacore's table cache is not thread-safe
 fn test_azel_matches_radec() {
     let beam = get_beam("amplitude");
     let radecs = ref_radecs();
@@ -207,6 +216,7 @@ fn test_azel_matches_radec() {
 }
 
 #[test]
+#[serial] // casacore's table cache is not thread-safe
 fn test_needs_time() {
     let beam = get_beam("amplitude");
     let result = beam.calc_jones(AzEl::from_degrees(0.0, 80.0), 110e6, Some(0), -0.4682, None);
@@ -214,6 +224,7 @@ fn test_needs_time() {
 }
 
 #[test]
+#[serial] // casacore's table cache is not thread-safe
 fn test_bad_station_index() {
     let beam = get_beam("amplitude");
     let time = BeamTime {
@@ -237,6 +248,7 @@ fn test_bad_station_index() {
 }
 
 #[test]
+#[serial] // casacore's table cache is not thread-safe
 fn test_many_directions_tiles_freqs() {
     // Use more directions than a single chunk, so that the multi-threaded code
     // is exercised, and check against direction-by-direction results.
@@ -281,6 +293,7 @@ fn test_many_directions_tiles_freqs() {
 }
 
 #[test]
+#[serial] // casacore's table cache is not thread-safe
 fn test_unique_tiles() {
     let beam = get_beam("amplitude");
     // Every station is unique; flagged tiles aren't included.
@@ -297,6 +310,7 @@ fn test_unique_tiles() {
 /// Unnormalised responses have an arbitrary scale (e.g. skala40_wave's isn't
 /// near 1), so source vetoing must use an amplitude-normalised beam.
 #[test]
+#[serial] // casacore's table cache is not thread-safe
 fn test_veto_beam_is_normalised() {
     let options = |norm: Option<&str>| EveryBeamOptions {
         element_response_model: Some("skala40_wave".to_string()),
@@ -340,6 +354,7 @@ fn test_veto_beam_is_normalised() {
 }
 
 #[test]
+#[serial] // casacore's table cache is not thread-safe
 fn test_beam_knots() {
     let freqs: Vec<f64> = (0..100).map(|i| 150e6 + 40e3 * i as f64).collect();
     // By default, knots every 1.28 MHz (spanning the channels, plus guard
@@ -371,6 +386,7 @@ fn test_beam_knots() {
 /// `ska_low_station_knot_spline_error` in the SKA-Low beam's tests for
 /// full-size SKA-Low stations.)
 #[test]
+#[serial] // casacore's table cache is not thread-safe
 fn test_spline_from_knots_matches_every_channel() {
     use crate::beam::BeamFreqSpline;
 
